@@ -23,7 +23,7 @@ curl と tcpdump/tshark を使って HTTP/HTTPS 通信の「何が見えて何�
 
 - **server コンテナ**: nginx が HTTP:80 と HTTPS:443 で待機。tcpdump/tshark 入り
 - **mitm コンテナ**: mitmproxy が :8080 で待機。独自 CA を持ち HTTPS を復号できる
-- 学習時のコマンドはホストから `docker exec server ...` で server コンテナ内で実行する
+- 学習時のコマンドはホストから `docker compose exec server ...` で server コンテナ内で実行する（`docker compose up -d` で起動済みであること）
 
 ```
                     【通常の通信】
@@ -54,12 +54,12 @@ docker compose up -d
 
 #### Terminal A（キャプチャ用）
 ```bash
-docker exec server tcpdump -i eth0 -A port 80
+docker compose exec server tcpdump -i eth0 -A port 80
 ```
 
 #### Terminal B（リクエスト用）
 ```bash
-docker exec server curl 'http://localhost/api/data?password=secret' \
+docker compose exec server curl 'http://localhost/api/data?password=secret' \
   -H 'Authorization: Bearer token123' \
   -d '{"user": "alice"}'
 ```
@@ -75,12 +75,12 @@ Terminal A に `password=secret`、`Authorization: Bearer token123`、リクエ�
 
 #### Terminal A（キャプチャ用）
 ```bash
-docker exec server tcpdump -i eth0 -A port 443
+docker compose exec server tcpdump -i eth0 -A port 443
 ```
 
 #### Terminal B（リクエスト用）
 ```bash
-docker exec server curl -k 'https://localhost/api/data?password=secret' \
+docker compose exec server curl -k 'https://localhost/api/data?password=secret' \
   -H 'Authorization: Bearer token123' \
   -d '{"user": "alice"}'
 ```
@@ -96,7 +96,7 @@ Terminal A には暗号化されたバイト列のみ表示され、`password=se
 
 #### Terminal A（SNI キャプチャ用）
 ```bash
-docker exec server tshark -i lo \
+docker compose exec server tshark -i lo \
   -Y 'tls.handshake.type == 1' \
   -T fields \
   -e tls.handshake.extensions_server_name
@@ -104,7 +104,7 @@ docker exec server tshark -i lo \
 
 #### Terminal B（リクエスト用）
 ```bash
-docker exec server curl -k https://localhost/api/data
+docker compose exec server curl -k https://localhost/api/data
 ```
 
 #### 観察ポイント
@@ -131,7 +131,7 @@ docker cp ./mitmproxy-ca-cert.pem server:/tmp/mitmproxy-ca-cert.pem
 #### 4-2. CA 未信頼のまま接続 → エラーになることを確認
 
 ```bash
-docker exec server curl --proxy http://mitm:8080 https://server/api/data
+docker compose exec server curl --proxy http://mitm:8080 https://server/api/data
 # → SSL certificate problem: unable to get local issuer certificate
 ```
 
@@ -141,7 +141,7 @@ mitmproxy は独自 CA で署名した証明書を提示するが、クライア
 #### 4-3. CA を信頼してから接続 → 復号される
 
 ```bash
-docker exec server curl \
+docker compose exec server curl \
   --proxy http://mitm:8080 \
   --cacert /tmp/mitmproxy-ca-cert.pem \
   https://server/api/data
