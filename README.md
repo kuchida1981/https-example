@@ -61,8 +61,8 @@ docker compose up -d
 
 #### Terminal A（キャプチャ用）
 ```bash
-docker compose exec server tcpdump -i eth0 -A port 80
 # -A: パケットのペイロードを ASCII テキストで表示する
+docker compose exec server tcpdump -i eth0 -A port 80
 ```
 
 #### Terminal B（リクエスト用）— ホストのターミナルで実行
@@ -120,13 +120,13 @@ Terminal A には暗号化されたバイト列のみ表示され、`password=se
 
 #### Terminal A（SNI キャプチャ用）
 ```bash
+# -Y 'tls.handshake.type == 1': TLS ClientHello パケットだけにフィルタ
+# -T fields: 指定フィールドのみを出力するモード
+# -e tls.handshake.extensions_server_name: SNI フィールドを出力
 docker compose exec server tshark -i eth0 \
   -Y 'tls.handshake.type == 1' \
   -T fields \
   -e tls.handshake.extensions_server_name
-# -Y 'tls.handshake.type == 1': TLS ClientHello パケットだけにフィルタ
-# -T fields: 指定フィールドのみを出力するモード
-# -e tls.handshake.extensions_server_name: SNI フィールドを出力
 ```
 
 #### Terminal B（リクエスト用）— ホストのターミナルで実行
