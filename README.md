@@ -52,8 +52,16 @@ docker compose up -d
 
 このステップで学ぶこと: HTTP は暗号化されないため、パスワードやヘッダーがそのまま流れる。
 
+#### このステップの用語
+
+| 用語 | 説明 |
+|------|------|
+| `tcpdump` | ネットワークインターフェースを流れるパケットをリアルタイムにキャプチャ・表示する CLI ツール |
+| `eth0` | Docker コンテナ内の仮想ネットワークインターフェース名。ホストからコンテナへの通信も含め、コンテナの外向き通信はここを通る |
+
 #### Terminal A（キャプチャ用）
 ```bash
+# -A: パケットのペイロードを ASCII テキストで表示する
 docker compose exec server tcpdump -i eth0 -A port 80
 ```
 
@@ -72,6 +80,13 @@ Terminal A に `password=secret`、`Authorization: Bearer token123`、リクエ�
 ### Step 2: HTTPS 通信の暗号化確認
 
 このステップで学ぶこと: HTTPS は通信内容を暗号化するため、同じ情報を送ってもパケットキャプチャでは読めない。
+
+#### このステップの用語
+
+| 用語 | 説明 |
+|------|------|
+| `TLS` | HTTPS の暗号化に使われるプロトコル。通信のペイロード（中身）を暗号化し、第三者が読めないようにする（ただし接続先ドメイン名は除く。→ Step 3 参照） |
+| `-k`（curl フラグ） | サーバー証明書の検証をスキップするオプション。自己署名証明書の環境で使用する |
 
 #### Terminal A（キャプチャ用）
 ```bash
@@ -94,8 +109,20 @@ Terminal A には暗号化されたバイト列のみ表示され、`password=se
 
 このステップで学ぶこと: HTTPS でも TLS ハンドシェイクの ClientHello に接続先ドメイン名（SNI）が平文で含まれる。
 
+#### このステップの用語
+
+| 用語 | 説明 |
+|------|------|
+| `SNI`（Server Name Indication） | TLS ハンドシェイク開始時に「どのドメインに接続したいか」をサーバーへ伝える仕組み。HTTPS でも暗号化されず平文で送られる |
+| `TLS ハンドシェイク` | TLS 通信を始める前に、クライアントとサーバーが暗号方式や証明書をやり取りする一連の手順 |
+| `ClientHello` | TLS ハンドシェイクの最初のメッセージ。クライアントから送られ、SNI がここに平文で含まれる |
+| `tshark` | パケットをプロトコルレベルで解析できる CLI ツール。tcpdump より構造化されたフィルタが使える |
+
 #### Terminal A（SNI キャプチャ用）
 ```bash
+# -Y 'tls.handshake.type == 1': TLS ClientHello パケットだけにフィルタ
+# -T fields: 指定フィールドのみを出力するモード
+# -e tls.handshake.extensions_server_name: SNI フィールドを出力
 docker compose exec server tshark -i eth0 \
   -Y 'tls.handshake.type == 1' \
   -T fields \
@@ -115,6 +142,16 @@ Terminal A に `localhost` が表示される。HTTPS で内容は暗号化さ�
 ### Step 4: HTTPS の MitM 復号化
 
 このステップで学ぶこと: クライアントが攻撃者の CA を「信頼」してしまうと、HTTPS 通信でも内容を復号されてしまう。
+
+#### このステップの用語
+
+| 用語 | 説明 |
+|------|------|
+| `MitM`（Man-in-the-Middle） | 通信の途中に第三者が割り込み、内容を盗み見たり改ざんしたりする攻撃手法 |
+| `CA`（Certificate Authority / 認証局） | 証明書に署名して「この証明書は正当だ」と保証する機関。クライアントが CA を信頼すると、その CA が署名した証明書を持つサーバーを信頼する |
+| `証明書` | サーバーの公開鍵と身元情報をまとめたファイル。CA が署名することで正当性を証明する |
+| `--proxy`（curl フラグ） | リクエストを指定したプロキシ経由で送るオプション |
+| `--cacert`（curl フラグ） | 指定した CA 証明書ファイルを使ってサーバー証明書を検証するオプション |
 
 #### 4-1. CA 証明書を取得する
 
@@ -145,6 +182,8 @@ docker compose exec server curl \
   --proxy http://mitm:8080 \
   --cacert /tmp/mitmproxy-ca-cert.pem \
   https://server/api/data
+# --proxy: リクエストを mitm コンテナ（mitmproxy）経由で送る
+# --cacert: 攻撃者（mitmproxy）の CA 証明書を信頼させる。これにより MitM が成立する
 ```
 
 別のターミナルで mitmproxy のログを見る:
