@@ -23,16 +23,16 @@
 
 - [x] 4.1 Step 1: `tcpdump -A port 80` で HTTP の平文（クエリパラメータ・ヘッダー・ボディ）が見えることを確認する
 - [x] 4.2 Step 2: `tcpdump -A port 443` で HTTPS のペイロードが暗号化されて読めないことを確認する
-- [ ] 4.3 Step 3: `tshark` で HTTPS TLS ClientHello から SNI (ドメイン名) が取得できることを確認する
-- [ ] 4.4 Step 4a: CA 未信頼の状態で `curl --proxy http://mitm:8080 https://server/api/data` が証明書エラーになることを確認する
-- [ ] 4.5 Step 4b: CA 証明書追加後に `curl --cacert mitmproxy-ca-cert.pem --proxy http://mitm:8080 https://server/api/data` が成功し mitmproxy に復号ログが出ることを確認する
+- [x] 4.3 Step 3: `tshark` で HTTPS TLS ClientHello から SNI (ドメイン名) が取得できることを確認する
+- [x] 4.4 Step 4a: CA 未信頼の状態で `curl --proxy http://mitm:8080 https://server/api/data` が証明書エラーになることを確認する
+- [x] 4.5 Step 4b: CA 証明書追加後に `curl --cacert mitmproxy-ca-cert.pem --proxy http://mitm:8080 https://server/api/data` が成功し mitmproxy に復号ログが出ることを確認する
 
 ## 5. 学習ガイド (README) の作成
 
-- [ ] 5.1 `README.md` に前提条件（Docker・Docker Compose）とセットアップ手順を記載する
-- [ ] 5.2 ディレクトリ構成（ツリーと各ファイルの役割）を README に記載する
-- [ ] 5.3 Docker サービス構成（server・mitm の役割・使用ポート）とトラフィックの流れを ASCII 図で README に記載する
-- [ ] 5.4 Step 1 (HTTP 傍受): Terminal A (tcpdump) と Terminal B (curl) のコマンドと観察ポイントを記載する
-- [ ] 5.5 Step 2 (HTTPS 暗号化確認): 同様に Terminal A・B コマンドと HTTP との対比を記載する
-- [ ] 5.6 Step 3 (SNI の可視化): tshark コマンドと「ドメイン名は平文で見える」の説明を記載する
-- [ ] 5.7 Step 4 (MitM 復号化): CA 証明書取得手順・エラー体験・CA 追加後の成功を段階的に記載する
+- [x] 5.1 `README.md` に前提条件（Docker・Docker Compose）とセットアップ手順を記載する
+- [x] 5.2 ディレクトリ構成（ツリーと各ファイルの役割）を README に記載する
+- [x] 5.3 Docker サービス構成（server・mitm の役割・使用ポート）とトラフィックの流れを ASCII 図で README に記載する
+- [x] 5.4 Step 1 (HTTP 傍受): Terminal A (tcpdump) と Terminal B (curl) のコマンドと観察ポイントを記載する
+- [x] 5.5 Step 2 (HTTPS 暗号化確認): 同様に Terminal A・B コマンドと HTTP との対比を記載する
+- [x] 5.6 Step 3 (SNI の可視化): tshark コマンドと「ドメイン名は平文で見える」の説明を記載する
+- [x] 5.7 Step 4 (MitM 復号化): CA 証明書取得手順・エラー体験・CA 追加後の成功を段階的に記載する
