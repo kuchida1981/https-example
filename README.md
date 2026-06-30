@@ -57,9 +57,9 @@ docker compose up -d
 docker compose exec server tcpdump -i eth0 -A port 80
 ```
 
-#### Terminal B（リクエスト用）
+#### Terminal B（リクエスト用）— ホストのターミナルで実行
 ```bash
-docker compose exec server curl 'http://localhost/api/data?password=secret' \
+curl 'http://localhost/api/data?password=secret' \
   -H 'Authorization: Bearer token123' \
   -d '{"user": "alice"}'
 ```
@@ -78,9 +78,9 @@ Terminal A に `password=secret`、`Authorization: Bearer token123`、リクエ�
 docker compose exec server tcpdump -i eth0 -A port 443
 ```
 
-#### Terminal B（リクエスト用）
+#### Terminal B（リクエスト用）— ホストのターミナルで実行
 ```bash
-docker compose exec server curl -k 'https://localhost/api/data?password=secret' \
+curl -k 'https://localhost/api/data?password=secret' \
   -H 'Authorization: Bearer token123' \
   -d '{"user": "alice"}'
 ```
@@ -96,15 +96,15 @@ Terminal A には暗号化されたバイト列のみ表示され、`password=se
 
 #### Terminal A（SNI キャプチャ用）
 ```bash
-docker compose exec server tshark -i lo \
+docker compose exec server tshark -i eth0 \
   -Y 'tls.handshake.type == 1' \
   -T fields \
   -e tls.handshake.extensions_server_name
 ```
 
-#### Terminal B（リクエスト用）
+#### Terminal B（リクエスト用）— ホストのターミナルで実行
 ```bash
-docker compose exec server curl -k https://localhost/api/data
+curl -k https://localhost/api/data
 ```
 
 #### 観察ポイント
