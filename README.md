@@ -57,7 +57,7 @@ docker compose up -d
 | 用語 | 説明 |
 |------|------|
 | `tcpdump` | ネットワークインターフェースを流れるパケットをリアルタイムにキャプチャ・表示する CLI ツール |
-| `eth0` | Docker コンテナ内の仮想ネットワークインターフェース名。コンテナ間の通信はここを通る |
+| `eth0` | Docker コンテナ内の仮想ネットワークインターフェース名。ホストからコンテナへの通信も含め、コンテナの外向き通信はここを通る |
 
 #### Terminal A（キャプチャ用）
 ```bash
@@ -85,7 +85,7 @@ Terminal A に `password=secret`、`Authorization: Bearer token123`、リクエ�
 
 | 用語 | 説明 |
 |------|------|
-| `TLS` | HTTPS の暗号化に使われるプロトコル。通信内容を暗号化し、第三者が読めないようにする |
+| `TLS` | HTTPS の暗号化に使われるプロトコル。通信のペイロード（中身）を暗号化し、第三者が読めないようにする（ただし接続先ドメイン名は除く。→ Step 3 参照） |
 | `-k`（curl フラグ） | サーバー証明書の検証をスキップするオプション。自己署名証明書の環境で使用する |
 
 #### Terminal A（キャプチャ用）
@@ -115,7 +115,7 @@ Terminal A には暗号化されたバイト列のみ表示され、`password=se
 |------|------|
 | `SNI`（Server Name Indication） | TLS ハンドシェイク開始時に「どのドメインに接続したいか」をサーバーへ伝える仕組み。HTTPS でも暗号化されず平文で送られる |
 | `TLS ハンドシェイク` | TLS 通信を始める前に、クライアントとサーバーが暗号方式や証明書をやり取りする一連の手順 |
-| `ClientHello` | TLS ハンドシェイクの最初のメッセージ。クライアントから送られ、SNI もここに含まれる |
+| `ClientHello` | TLS ハンドシェイクの最初のメッセージ。クライアントから送られ、SNI がここに平文で含まれる |
 | `tshark` | パケットをプロトコルレベルで解析できる CLI ツール。tcpdump より構造化されたフィルタが使える |
 
 #### Terminal A（SNI キャプチャ用）
@@ -182,6 +182,8 @@ docker compose exec server curl \
   --proxy http://mitm:8080 \
   --cacert /tmp/mitmproxy-ca-cert.pem \
   https://server/api/data
+# --proxy: リクエストを mitm コンテナ（mitmproxy）経由で送る
+# --cacert: 攻撃者（mitmproxy）の CA 証明書を信頼させる。これにより MitM が成立する
 ```
 
 別のターミナルで mitmproxy のログを見る:
