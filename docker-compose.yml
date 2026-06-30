@@ -1,0 +1,24 @@
+services:
+  server:
+    build: ./server
+    container_name: server
+    ports:
+      - "80:80"
+      - "443:443"
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    networks:
+      - learn-net
+
+  mitm:
+    build: ./mitm
+    container_name: mitm
+    ports:
+      - "8080:8080"
+    networks:
+      - learn-net
+
+networks:
+  learn-net:
+    driver: bridge
